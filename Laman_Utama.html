@@ -1,0 +1,2528 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INAP DESA — Portal Projek & Prototaip Inovasi</title>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: #faf6ee;
+        color: #1c2a24;
+      }
+    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  </head>
+  <body class="bg-[#FAF6EE] text-[#1C2A24] antialiased">
+    <div id="root"></div>
+
+    <script>
+      (function () {
+        const e = React.createElement;
+        const { useState } = React;
+
+        // =========================================================================
+        // 1. TETAPAN DATA KUMPULAN & PAUTAN POSTER PDF (UBAH DI SINI)
+        // =========================================================================
+        const PROJECT_INFO = {
+          course: "Bahasa Melayu Kerjaya • Projek Inovasi Digital",
+          title: "INAP DESA",
+          subtitle:
+            "Platform Pelancongan Desa Pintar & Pemerkasaan Komuniti Luar Bandar Berasaskan Agentic AI",
+          introParagraphs: [
+            "INAP DESA ialah satu ekosistem digital bersepadu yang direka untuk menghubungkan pelancong domestik dan antarabangsa secara terus dengan pengusaha inap desa tradisional, bengkel kraf warisan, serta usahawan komuniti luar bandar di seluruh Malaysia.",
+            "Melalui integrasi teknologi Agentic AI (5 Ejen Pintar Bersepadu) dan navigasi GPS desa, platform ini memudahkan perancangan percutian mengikut bajet pengguna sambil merancakkan ekonomi komuniti kampung secara mampan.",
+          ],
+          groupPosterUrl:
+            "https://drive.google.com/file/d/GANTI_ID_POSTER_KUMPULAN/view",
+          groupReportUrl:
+            "https://drive.google.com/file/d/GANTI_ID_KERTAS_KERJA/view",
+        };
+
+        const GROUP_MEMBERS = [
+          {
+            name: "Mohamad Hishamuddin bin Mohamad Mansor",
+            matric: "2518745",
+            initials: "MH",
+            posterUrl: "./assets/Doc1.pdf",
+          },
+          {
+            name: "MAIZURAH BINTI ABD RAZAK",
+            matric: "2416890",
+            initials: "MZ",
+            posterUrl:
+              "https://drive.google.com/file/d/GANTI_ID_POSTER_AHLI_2/view",
+          },
+          {
+            name: "ANNUR YASMIN BINTI BASUNI",
+            matric: "2314906",
+            initials: "AY",
+            posterUrl:
+              "https://drive.google.com/file/d/GANTI_ID_POSTER_AHLI_3/view",
+          },
+          {
+            name: "SITI NURIN IZZAH BINTI AHMAD FAUZI",
+            matric: "2516594",
+            initials: "SN",
+            posterUrl:
+              "https://drive.google.com/file/d/GANTI_ID_POSTER_AHLI_4/view",
+          },
+        ];
+
+        // =========================================================================
+        // 2. IKON SVG
+        // =========================================================================
+        const SvgIcon = ({ d, className = "w-4 h-4", fill = "none" }) => {
+          const paths = Array.isArray(d)
+            ? d.map((pathStr, idx) => e("path", { key: idx, d: pathStr }))
+            : e("path", { d: d });
+          return e(
+            "svg",
+            {
+              viewBox: "0 0 24 24",
+              fill: fill,
+              stroke: "currentColor",
+              strokeWidth: "2",
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+              className: className,
+            },
+            paths,
+          );
+        };
+
+        const Icons = {
+          FileText: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z",
+                  "M14 2v6h6",
+                  "M16 13H8",
+                  "M16 17H8",
+                  "M10 9H8",
+                ],
+              }),
+            ),
+          ExternalLink: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
+                  "M15 3h6v6",
+                  "M10 14 21 3",
+                ],
+              }),
+            ),
+          Users: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2",
+                  "M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+                  "M22 21v-2a4 4 0 0 0-3-3.87",
+                  "M16 3.13a4 4 0 0 1 0 7.75",
+                ],
+              }),
+            ),
+          Search: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M21 21l-4.35-4.35",
+                  "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z",
+                ],
+              }),
+            ),
+          MapPin: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z",
+                  "M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
+                ],
+              }),
+            ),
+          Star: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                fill: "currentColor",
+                d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+              }),
+            ),
+          Heart: ({ filled, ...p }) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                fill: filled ? "#C85A32" : "none",
+                d: "M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z",
+              }),
+            ),
+          Sparkles: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z",
+                  "M20 3v4",
+                  "M22 5h-4",
+                ],
+              }),
+            ),
+          Clock: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z", "M12 6v6l4 2"],
+              }),
+            ),
+          Check: (p) =>
+            e(SvgIcon, Object.assign({}, p, { d: "M20 6 9 17l-5-5" })),
+          Shield: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z",
+                  "m9 12 2 2 4-4",
+                ],
+              }),
+            ),
+          Navigation: (p) =>
+            e(SvgIcon, Object.assign({}, p, { d: "M3 11l19-9-9 19-2-8-8-2z" })),
+          Send: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: ["M22 2L11 13", "M22 2l-7 20-4-9-9-4 20-7z"],
+              }),
+            ),
+          Plus: (p) =>
+            e(SvgIcon, Object.assign({}, p, { d: ["M5 12h14", "M12 5v14"] })),
+          Minus: (p) => e(SvgIcon, Object.assign({}, p, { d: "M5 12h14" })),
+          X: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, { d: ["M18 6 6 18", "m6 6 12 12"] }),
+            ),
+          ArrowLeft: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, { d: ["M19 12H5", "m12 19-7-7 7-7"] }),
+            ),
+          ArrowRight: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, { d: ["M5 12h14", "m12 5 7 7-7 7"] }),
+            ),
+          Bot: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M12 8V4H8",
+                  "M4 8h16v12H4z",
+                  "M2 14h2",
+                  "M20 14h2",
+                  "M15 13v2",
+                  "M9 13v2",
+                ],
+              }),
+            ),
+          Award: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M12 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+                  "M15.477 12.89 17 22l-5-3-5 3 1.523-9.11",
+                ],
+              }),
+            ),
+          Laptop: (p) =>
+            e(
+              SvgIcon,
+              Object.assign({}, p, {
+                d: [
+                  "M20 16V7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9m16 0H4m16 0 1.28 2.55a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45L4 16",
+                ],
+              }),
+            ),
+        };
+
+        // =========================================================================
+        // 3. DATA PROTOTAIP INAP DESA
+        // =========================================================================
+        const DEFAULT_PHOTO_URLS = {
+          "hs-1": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Kampung_House_-_panoramio.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/RUMAH_TRADISIONAL_MELAYU.JPG?width=800",
+          ],
+          "hs-2": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Rumah_Dari_Melaka_-_panoramio.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Melaka_House.jpg?width=800",
+          ],
+          "hs-3": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Melaka_House.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Villa_Sentosa.JPG?width=800",
+          ],
+          "hs-4": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/RUMAH_TRADISIONAL_MELAYU.JPG?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/TMII_Riau_Pavilion_Malay_House_03.jpg?width=800",
+          ],
+          "hs-5": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Rumah_Perak,_Uda_Noh.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Istana_Kenangan_front_view.jpg?width=800",
+          ],
+          "hs-6": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Negri_kampung_house_(2).jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Negri_kampung_house.jpg?width=800",
+          ],
+          "hs-7": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Terengganu_Traditional_Malay_Home_(Rumah_Beratap).jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/TMII_Riau_Pavilion_Malay_House_03.jpg?width=800",
+          ],
+          "hs-8": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Villa_Sentosa.JPG?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Rumah_Melaka.jpg?width=800",
+          ],
+          "exp-1": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Kek_batik_20230521_174529.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Malaysian_batik_cake.jpg?width=800",
+          ],
+          "exp-2": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Canting_Batik_Tulis.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Canting_Batik.jpg?width=800",
+          ],
+          "exp-3": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/RUMAH_TRADISIONAL_MELAYU.JPG?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Traditional_Negri_kampung_house_(2).jpg?width=800",
+          ],
+          "exp-4": [
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Sawah_Padi_Sekinchan,_Selangor,_Malaysia.jpg?width=800",
+            "https://commons.wikimedia.org/wiki/Special:FilePath/Paddy_Field_1_in_Langgar_Alor_Setar,_Kedah_Malaysia.JPG?width=800",
+          ],
+        };
+
+        const HOMESTAYS = [
+          {
+            id: "hs-1",
+            photoSlot: "hs-1",
+            name: "Inap Desa D'Sawah",
+            village: "Kampung Sungai Sireh, Sabak Bernam",
+            state: "Selangor",
+            region: "Semenanjung",
+            price: 150,
+            rating: 4.9,
+            reviews: 128,
+            badge: "Pilihan Utama AI",
+            host: "Pak Cik Rahman & Mak Cik Kiah",
+            distance: "92 km • 1j 15m",
+            coordsLabel: "3.7689° U, 101.1524° T",
+            description:
+              "Nikmati suasana tenang di tengah-tengah sawah padi menghijau. Rumah kayu tradisional lengkap dengan beranda santai, sarapan kuih kampung dan aktiviti mengail ikan di parit sawah.",
+            facilities: [
+              "Penyaman Udara",
+              "Sarapan Kampung",
+              "Basikal Percuma",
+              "Wi-Fi Desa",
+              "Beranda Sawah",
+            ],
+            mapCoords: { x: 28, y: 54 },
+          },
+          {
+            id: "hs-2",
+            photoSlot: "hs-2",
+            name: "Teratak Warisan Dusun",
+            village: "Kampung Pulau Betong, Balik Pulau",
+            state: "Pulau Pinang",
+            region: "Semenanjung",
+            price: 175,
+            rating: 4.8,
+            reviews: 94,
+            badge: "Agropelancongan",
+            host: "Puan Salmah",
+            distance: "365 km • 3j 50m",
+            coordsLabel: "5.3114° U, 100.2038° T",
+            description:
+              "Dikelilingi dusun durian, manggis dan rambutan yang merimbun. Pengalaman memetik buah bermusim serta belajar memasak gulai kampung bersama keluarga angkat.",
+            facilities: [
+              "Lawatan Dusun",
+              "Penyaman Udara",
+              "Dapur Tradisi",
+              "Parkir Luas",
+              "Pemandu Desa",
+            ],
+            mapCoords: { x: 22, y: 29 },
+          },
+          {
+            id: "hs-3",
+            photoSlot: "hs-3",
+            name: "Rumah Melaka Tradisi",
+            village: "Kampung Morten, Melaka Tengah",
+            state: "Melaka",
+            region: "Semenanjung",
+            price: 165,
+            rating: 4.9,
+            reviews: 156,
+            badge: "Warisan Budaya",
+            host: "Encik Zulkifli",
+            distance: "145 km • 1j 45m",
+            coordsLabel: "2.2045° U, 102.2512° T",
+            description:
+              "Rumah warisan Melayu Melaka bertangga batu berjubin cantik di tepi Sungai Melaka. Dekat dengan bengkel canting batik, persembahan dondang sayang dan kuih tradisi.",
+            facilities: [
+              "Tangga Batu Klasik",
+              "Penyaman Udara",
+              "Bengkel Batik",
+              "Wi-Fi Percuma",
+              "Tepi Sungai",
+            ],
+            mapCoords: { x: 34, y: 73 },
+          },
+          {
+            id: "hs-4",
+            photoSlot: "hs-4",
+            name: "Laman Bayu Kinabalu",
+            village: "Kampung Mesilou, Kundasang",
+            state: "Sabah",
+            region: "Sabah & Sarawak",
+            price: 190,
+            rating: 5.0,
+            reviews: 112,
+            badge: "Pemandangan Gunung",
+            host: "Keluarga Petrus",
+            distance: "Penerbangan + 2j 10m",
+            coordsLabel: "6.0286° U, 116.5964° T",
+            description:
+              "Inap desa kayu tanah tinggi dengan udara segar dan pemandangan indah Gunung Kinabalu pada waktu pagi. Sesuai untuk pencinta alam semula jadi dan kebun sayur organik.",
+            facilities: [
+              "Pemandangan Kinabalu",
+              "Kebun Organik",
+              "Pemanas Air",
+              "BBQ Kampung",
+              "Wi-Fi",
+            ],
+            mapCoords: { x: 84, y: 31 },
+          },
+          {
+            id: "hs-5",
+            photoSlot: "hs-5",
+            name: "Rumah Kutai Seri Perak",
+            village: "Kampung Kota Lama Kanan, Kuala Kangsar",
+            state: "Perak",
+            region: "Semenanjung",
+            price: 160,
+            rating: 4.9,
+            reviews: 87,
+            badge: "Seni Bina Diraja",
+            host: "Haji Othman & Hajah Aminah",
+            distance: "255 km • 2j 45m",
+            coordsLabel: "4.7731° U, 100.9425° T",
+            description:
+              "Rumah Kutai asli berusia lebih 100 tahun dengan ukiran tebuk tembus di tepi Sungai Perak. Berhampiran bengkel pembuatan Labu Sayong dan perusahaan tekatan benang emas.",
+            facilities: [
+              "Ukiran Kutai Asli",
+              "Bengkel Labu Sayong",
+              "Penyaman Udara",
+              "Sarapan Tradisi",
+              "Tepi Sungai",
+            ],
+            mapCoords: { x: 25, y: 40 },
+          },
+          {
+            id: "hs-6",
+            photoSlot: "hs-6",
+            name: "Teratak Minang Sri Menanti",
+            village: "Kampung Buyau, Seri Menanti",
+            state: "Negeri Sembilan",
+            region: "Semenanjung",
+            price: 155,
+            rating: 4.8,
+            reviews: 76,
+            badge: "Adat Perpatih",
+            host: "Puan Zainab",
+            distance: "88 km • 1j 10m",
+            coordsLabel: "2.6974° U, 102.1582° T",
+            description:
+              "Rumah tradisional berbumbung lentik Minangkabau dikelilingi bukit dan sawah berteres. Tetamu berpeluang merasai masakan daging salai masak lemak cili api asli.",
+            facilities: [
+              "Bumbung Lentik",
+              "Masakan Daging Salai",
+              "Penyaman Udara",
+              "Beranda Luas",
+              "Wi-Fi Desa",
+            ],
+            mapCoords: { x: 33, y: 65 },
+          },
+          {
+            id: "hs-7",
+            photoSlot: "hs-7",
+            name: "Inap Desa Tanjung Demong",
+            village: "Kampung Raja, Besut",
+            state: "Terengganu",
+            region: "Semenanjung",
+            price: 145,
+            rating: 4.9,
+            reviews: 103,
+            badge: "Pantai Timur",
+            host: "Pok Cik Mat & Mek Nah",
+            distance: "430 km • 4j 30m",
+            coordsLabel: "5.8021° U, 102.5612° T",
+            description:
+              "Rumah kayu tiang tinggi Pantai Timur berhampiran muara sungai dan pantai. Nikmati keropok lekor panas, nasi dagang kampung dan demonstrasi ukiran kayu.",
+            facilities: [
+              "Rumah Tiang Tinggi",
+              "Nasi Dagang Pagi",
+              "Dekat Pantai",
+              "Penyaman Udara",
+              "Parkir",
+            ],
+            mapCoords: { x: 36, y: 34 },
+          },
+          {
+            id: "hs-8",
+            photoSlot: "hs-8",
+            name: "Rumah Limas Johor Warisan",
+            village: "Kampung Parit Bugis, Muar",
+            state: "Johor",
+            region: "Semenanjung",
+            price: 170,
+            rating: 4.9,
+            reviews: 119,
+            badge: "Budaya Selatan",
+            host: "Wak Dollah & Mak Jah",
+            distance: "175 km • 2j 00m",
+            coordsLabel: "2.0442° U, 102.5689° T",
+            description:
+              "Rumah Limas Johor yang tersergam indah dengan serambi luas. Alami persembahan zapin, barongan serta hidangan nasi ambeng dulang dan kopi 434 Muar.",
+            facilities: [
+              "Rumah Limas Asli",
+              "Persembahan Zapin",
+              "Penyaman Udara",
+              "Nasi Ambeng",
+              "Wi-Fi",
+            ],
+            mapCoords: { x: 39, y: 81 },
+          },
+        ];
+
+        const EXPERIENCES = [
+          {
+            id: "exp-1",
+            photoSlot: "exp-1",
+            title: "Kelas Masakan Kuih Tradisi & Nasi Ambeng",
+            category: "Kulinari",
+            location: "Sabak Bernam, Selangor",
+            duration: "2.5 Jam",
+            price: 45,
+            timeSlot: "10:00 PG",
+          },
+          {
+            id: "exp-2",
+            photoSlot: "exp-2",
+            title: "Bengkel Canting Batik & Anyaman Mengkuang",
+            category: "Kraf & Budaya",
+            location: "Kampung Morten, Melaka",
+            duration: "2 Jam",
+            price: 55,
+            timeSlot: "03:00 PTG",
+          },
+          {
+            id: "exp-3",
+            photoSlot: "exp-3",
+            title: "Lawatan Dusun Buah & Kebun Kelapa Pandan",
+            category: "Alam & Agro",
+            location: "Balik Pulau, Pulau Pinang",
+            duration: "2 Jam",
+            price: 30,
+            timeSlot: "09:00 PG",
+          },
+          {
+            id: "exp-4",
+            photoSlot: "exp-4",
+            title: "Berbasikal Santai Sawah Padi & Memancing",
+            category: "Alam & Agro",
+            location: "Sabak Bernam, Selangor",
+            duration: "3 Jam",
+            price: 25,
+            timeSlot: "05:00 PTG",
+          },
+        ];
+
+        const INITIAL_ITINERARY = {
+          title: "Pengalaman Kampung 2H1M (Bajet RM300)",
+          destination: "Kampung Sungai Sireh, Sabak Bernam",
+          budgetLimit: 300,
+          days: {
+            1: [
+              {
+                id: "it-1",
+                time: "02:00 PTG",
+                title: "Daftar Masuk Inap Desa D'Sawah",
+                location: "Kampung Sungai Sireh, Sabak Bernam",
+                cost: 150,
+                agent: "Ejen Tempahan Pintar",
+                category: "Penginapan",
+              },
+              {
+                id: "it-2",
+                time: "04:30 PTG",
+                title: "Lawatan Kebun Kelapa & Berbasikal Sawah Padi",
+                location: "Ban Canal, Sungai Sireh",
+                cost: 30,
+                agent: "Ejen Pencipta Pakej",
+                category: "Alam & Agro",
+              },
+            ],
+            2: [
+              {
+                id: "it-3",
+                time: "09:30 PG",
+                title: "Kelas Masakan Kuih Tradisi & Nasi Ambeng",
+                location: "Dapur Warisan Mak Cik Kiah",
+                cost: 45,
+                agent: "Ejen Perniagaan Tempatan",
+                category: "Kulinari",
+              },
+              {
+                id: "it-4",
+                time: "12:00 TGH",
+                title: "Bengkel Canting Batik & Daftar Keluar",
+                location: "Galeri Kraf Desa",
+                cost: 55,
+                agent: "Ejen Peribadi AI",
+                category: "Kraf & Budaya",
+              },
+            ],
+          },
+        };
+
+        // =========================================================================
+        // 4. KOMPONEN GRAFIK & FOTO
+        // =========================================================================
+        const SongketPattern = ({ opacity = 0.08 }) =>
+          e(
+            "svg",
+            {
+              className: "absolute inset-0 w-full h-full pointer-events-none",
+              style: { opacity },
+            },
+            e(
+              "defs",
+              null,
+              e(
+                "pattern",
+                {
+                  id: "songket-motif",
+                  width: "36",
+                  height: "36",
+                  patternUnits: "userSpaceOnUse",
+                },
+                e("path", {
+                  d: "M18 2 L34 18 L18 34 L2 18 Z",
+                  fill: "none",
+                  stroke: "currentColor",
+                  strokeWidth: "1",
+                }),
+                e("circle", {
+                  cx: "18",
+                  cy: "18",
+                  r: "2.5",
+                  fill: "currentColor",
+                }),
+              ),
+            ),
+            e("rect", {
+              width: "100%",
+              height: "100%",
+              fill: "url(#songket-motif)",
+            }),
+          );
+
+        const InapDesaLogo = () =>
+          e(
+            "div",
+            {
+              className:
+                "w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] border-2 border-[#D4A338] shadow flex items-center justify-center shrink-0",
+            },
+            e(
+              "svg",
+              { viewBox: "0 0 64 64", className: "w-7 h-7" },
+              e("polygon", { points: "8,32 32,12 56,32", fill: "#D4A338" }),
+              e("polygon", { points: "14,32 32,17 50,32", fill: "#C85A32" }),
+              e("rect", {
+                x: "18",
+                y: "32",
+                width: "28",
+                height: "18",
+                rx: "2",
+                fill: "#FAF6EE",
+              }),
+              e("rect", {
+                x: "28",
+                y: "38",
+                width: "8",
+                height: "12",
+                rx: "1",
+                fill: "#1B4332",
+              }),
+            ),
+          );
+
+        const KampungPhoto = ({ photoSlot, className = "w-full h-48" }) => {
+          const [urlIndex, setUrlIndex] = useState(0);
+          const urls = DEFAULT_PHOTO_URLS[photoSlot] || [];
+          const activeUrl = urls[urlIndex] || null;
+
+          return e(
+            "div",
+            { className: `relative overflow-hidden bg-[#1B4332] ${className}` },
+            activeUrl
+              ? e("img", {
+                  src: activeUrl,
+                  alt: "Pemandangan Inap Desa",
+                  referrerPolicy: "no-referrer",
+                  onError: () => setUrlIndex((prev) => prev + 1),
+                  className:
+                    "w-full h-full object-cover object-center block transition-transform duration-500 hover:scale-105",
+                })
+              : e(
+                  "svg",
+                  {
+                    viewBox: "0 0 400 220",
+                    preserveAspectRatio: "xMidYMid slice",
+                    className: "w-full h-full block",
+                  },
+                  e("rect", { width: "400", height: "220", fill: "#2D6A4F" }),
+                  e("path", {
+                    d: "M0,152 Q145,136 275,150 T400,144 L400,220 L0,220 Z",
+                    fill: "#52B788",
+                  }),
+                  e(
+                    "g",
+                    { transform: "translate(95, 62)" },
+                    e("rect", {
+                      x: "86",
+                      y: "42",
+                      width: "116",
+                      height: "44",
+                      fill: "#6F4518",
+                    }),
+                    e("polygon", {
+                      points: "74,44 144,8 214,44",
+                      fill: "#C85A32",
+                    }),
+                    e("rect", {
+                      x: "108",
+                      y: "52",
+                      width: "20",
+                      height: "24",
+                      fill: "#FFF3B0",
+                    }),
+                    e("rect", {
+                      x: "160",
+                      y: "52",
+                      width: "20",
+                      height: "24",
+                      fill: "#FFF3B0",
+                    }),
+                  ),
+                ),
+          );
+        };
+
+        // =========================================================================
+        // 5. BAHAGIAN PROTOTAIP INTERAKTIF INAP DESA (WEB APP)
+        // =========================================================================
+        function InteractivePrototypeSection({ triggerToast }) {
+          const [activeTab, setActiveTab] = useState("explore");
+          const [selectedHomestay, setSelectedHomestay] = useState(
+            HOMESTAYS[0],
+          );
+          const [favorites, setFavorites] = useState(["hs-1", "hs-3", "hs-5"]);
+          const [itinerary, setItinerary] = useState(INITIAL_ITINERARY);
+          const [searchQuery, setSearchQuery] = useState("");
+          const [stateFilter, setStateFilter] = useState("Semua");
+
+          // Booking state
+          const [nights, setNights] = useState(1);
+          const [guests, setGuests] = useState(2);
+          const [selectedDate, setSelectedDate] = useState("18 Dis");
+
+          // AI Chat state
+          const [aiInput, setAiInput] = useState("");
+          const [isThinking, setIsThinking] = useState(false);
+          const [messages, setMessages] = useState([
+            {
+              id: "m1",
+              sender: "ai",
+              text: 'Selamat datang ke Pembantu Agentic AI INAP DESA! Nyatakan bajet atau minat kampung anda. Contoh: "Percutian kampung 2H1M bajet RM300".',
+            },
+          ]);
+          const [proposal, setProposal] = useState(null);
+          const [confirmed, setConfirmed] = useState(false);
+
+          // Map state
+          const [mapStyle, setMapStyle] = useState("road");
+          const [navActive, setNavActive] = useState(false);
+
+          const toggleFavorite = (id) => {
+            setFavorites((prev) =>
+              prev.includes(id)
+                ? prev.filter((item) => item !== id)
+                : [...prev, id],
+            );
+          };
+
+          const openDetails = (hs) => {
+            setSelectedHomestay(hs);
+            setActiveTab("details");
+          };
+
+          const handleBook = (hs) => {
+            setItinerary((prev) => ({
+              ...prev,
+              days: {
+                ...prev.days,
+                1: [
+                  {
+                    id: `it-bk-${Date.now()}`,
+                    time: "02:00 PTG",
+                    title: `Daftar Masuk ${hs.name} (${nights} Malam, ${guests} Tetamu)`,
+                    location: `${hs.village}, ${hs.state}`,
+                    cost: hs.price * nights,
+                    agent: "Ejen Tempahan Pintar",
+                    category: "Penginapan",
+                  },
+                  ...(prev.days[1] || []),
+                ],
+              },
+            }));
+            triggerToast(
+              `Tempahan ${hs.name} (RM${hs.price * nights}) dimasukkan ke Rencana Perjalanan!`,
+            );
+          };
+
+          const handleAddExperience = (exp) => {
+            setItinerary((prev) => ({
+              ...prev,
+              days: {
+                ...prev.days,
+                1: [
+                  ...(prev.days[1] || []),
+                  {
+                    id: `it-exp-${Date.now()}`,
+                    time: exp.timeSlot,
+                    title: exp.title,
+                    location: exp.location,
+                    cost: exp.price,
+                    agent: "Ejen Pencipta Pakej",
+                    category: exp.category,
+                  },
+                ],
+              },
+            }));
+            triggerToast(
+              `Aktiviti "${exp.title}" ditambah ke Rencana Perjalanan!`,
+            );
+          };
+
+          const handleSendAi = (customText) => {
+            const query = (customText || aiInput).trim();
+            if (!query) return;
+            setMessages((prev) => [
+              ...prev,
+              { id: Date.now().toString(), sender: "user", text: query },
+            ]);
+            setAiInput("");
+            setIsThinking(true);
+            setConfirmed(false);
+
+            setTimeout(() => {
+              const isMelaka =
+                query.toLowerCase().includes("melaka") ||
+                query.toLowerCase().includes("batik");
+              const plan = isMelaka
+                ? {
+                    title: "Pakej Warisan Kampung Morten 2H1M",
+                    destination: "Kampung Morten, Melaka Tengah",
+                    totalEstimated: 260,
+                    homestay: "Rumah Melaka Tradisi (RM165)",
+                    activities:
+                      "Bengkel Canting Batik (RM55) + Sarapan Kuih Keria & Jelajah Warisan (RM40)",
+                    itineraryData: {
+                      title: "Pakej Warisan Kampung Morten 2H1M",
+                      destination: "Kampung Morten, Melaka Tengah",
+                      budgetLimit: 320,
+                      days: {
+                        1: [
+                          {
+                            id: "m1",
+                            time: "02:00 PTG",
+                            title: "Daftar Masuk Rumah Melaka Tradisi",
+                            location: "Kampung Morten, Melaka",
+                            cost: 165,
+                            agent: "Ejen Tempahan Pintar",
+                            category: "Penginapan",
+                          },
+                          {
+                            id: "m2",
+                            time: "04:00 PTG",
+                            title: "Bengkel Canting Batik & Anyaman Mengkuang",
+                            location: "Galeri Kraf Kampung Morten",
+                            cost: 55,
+                            agent: "Ejen Perniagaan Tempatan",
+                            category: "Kraf & Budaya",
+                          },
+                        ],
+                        2: [
+                          {
+                            id: "m3",
+                            time: "09:00 PG",
+                            title: "Sarapan Kuih Keria & Jelajah Rumah Warisan",
+                            location: "Tebing Sungai Melaka",
+                            cost: 40,
+                            agent: "Ejen Pencipta Pakej",
+                            category: "Warisan",
+                          },
+                        ],
+                      },
+                    },
+                  }
+                : {
+                    title: "Pengalaman Kampung 2H1M (Bajet RM300)",
+                    destination: "Kampung Sungai Sireh, Sabak Bernam",
+                    totalEstimated: 280,
+                    homestay: "Inap Desa D'Sawah (RM150/mlm)",
+                    activities:
+                      "Kelas Masakan Kuih & Nasi Ambeng (RM45) + Lawatan Kebun Kelapa (RM30) + Bengkel Batik (RM55)",
+                    itineraryData: INITIAL_ITINERARY,
+                  };
+
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: (Date.now() + 1).toString(),
+                  sender: "ai",
+                  text: `5 Ejen AI telah menyelaraskan cadangan lengkap untuk "${query}". Semak pakej di panel kanan:`,
+                },
+              ]);
+              setProposal(plan);
+              setIsThinking(false);
+            }, 500);
+          };
+
+          const states = ["Semua", ...new Set(HOMESTAYS.map((h) => h.state))];
+          const filteredHomestays = HOMESTAYS.filter((h) => {
+            const matchState =
+              stateFilter === "Semua" || h.state === stateFilter;
+            const matchSearch =
+              h.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              h.state.toLowerCase().includes(searchQuery.toLowerCase()) ||
+              h.village.toLowerCase().includes(searchQuery.toLowerCase());
+            return matchState && matchSearch;
+          });
+
+          const allItems = [
+            ...(itinerary.days[1] || []),
+            ...(itinerary.days[2] || []),
+          ];
+          const totalSpent = allItems.reduce((sum, item) => sum + item.cost, 0);
+          const remaining = Math.max(0, itinerary.budgetLimit - totalSpent);
+          const userOrigin = { x: 30, y: 61 };
+
+          const subTabs = [
+            { id: "explore", label: "1. Terokai 8 Inap Desa & Aktiviti" },
+            { id: "details", label: "2. Butiran & Tempahan" },
+            { id: "ai", label: "3. Pembantu Agentic AI" },
+            { id: "itinerary", label: "4. Rencana & Bajet" },
+            { id: "map", label: "5. Peta GPS Desa" },
+          ];
+
+          return e(
+            "div",
+            {
+              className:
+                "bg-white rounded-3xl border-2 border-[#D4A338]/60 shadow-xl overflow-hidden",
+            },
+            // Prototype Top Control Bar
+            e(
+              "div",
+              {
+                className:
+                  "bg-[#152820] text-[#FAF6EE] px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-[#2D6A4F]/50",
+              },
+              e(
+                "div",
+                { className: "flex items-center gap-3" },
+                e(InapDesaLogo),
+                e(
+                  "div",
+                  null,
+                  e(
+                    "div",
+                    { className: "flex items-center gap-2" },
+                    e(
+                      "span",
+                      { className: "font-extrabold text-base text-white" },
+                      "PROTOTAIP WEB INAP DESA",
+                    ),
+                    e(
+                      "span",
+                      {
+                        className:
+                          "px-2 py-0.5 rounded-full bg-[#D4A338]/20 text-[#E9C46A] text-[10px] font-bold",
+                      },
+                      "Interaktif Langsung",
+                    ),
+                  ),
+                  e(
+                    "p",
+                    { className: "text-[11px] text-[#B7D5C5]" },
+                    "Klik tab di bawah untuk mencuba setiap modul sistem",
+                  ),
+                ),
+              ),
+              e(
+                "div",
+                { className: "flex flex-wrap gap-1.5" },
+                subTabs.map((t) =>
+                  e(
+                    "button",
+                    {
+                      key: t.id,
+                      onClick: () => setActiveTab(t.id),
+                      className: `px-3 py-1.5 rounded-xl text-xs font-bold transition ${activeTab === t.id ? "bg-[#D4A338] text-[#152820]" : "bg-white/10 text-[#FAF6EE] hover:bg-white/20"}`,
+                    },
+                    t.label,
+                  ),
+                ),
+              ),
+            ),
+
+            // Prototype Body
+            e(
+              "div",
+              { className: "p-4 sm:p-6 lg:p-8 bg-[#FAF6EE]" },
+
+              // TAB 1: EXPLORE
+              activeTab === "explore" &&
+                e(
+                  "div",
+                  { className: "space-y-8" },
+                  e(
+                    "div",
+                    {
+                      className:
+                        "flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-[#E6DFD1]",
+                    },
+                    e(
+                      "div",
+                      {
+                        className:
+                          "flex items-center flex-1 bg-[#FAF6EE] px-3.5 py-2 rounded-xl border border-[#E6DFD1]",
+                      },
+                      e(Icons.Search, {
+                        className: "w-4 h-4 text-[#6B7B74] mr-2 shrink-0",
+                      }),
+                      e("input", {
+                        type: "text",
+                        value: searchQuery,
+                        onChange: (ev) => setSearchQuery(ev.target.value),
+                        placeholder: "Cari inap desa atau negeri...",
+                        className:
+                          "w-full text-xs sm:text-sm bg-transparent focus:outline-none",
+                      }),
+                    ),
+                    e(
+                      "div",
+                      { className: "flex flex-wrap gap-1.5" },
+                      states.map((st) =>
+                        e(
+                          "button",
+                          {
+                            key: st,
+                            onClick: () => setStateFilter(st),
+                            className: `px-3 py-1.5 rounded-full text-xs font-bold transition ${stateFilter === st ? "bg-[#1B4332] text-[#E9C46A]" : "bg-[#FAF6EE] text-[#1C2A24] border border-[#E6DFD1]"}`,
+                          },
+                          st,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  e(
+                    "div",
+                    {
+                      className:
+                        "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5",
+                    },
+                    filteredHomestays.map((hs) => {
+                      const isFav = favorites.includes(hs.id);
+                      return e(
+                        "div",
+                        {
+                          key: hs.id,
+                          className:
+                            "bg-white rounded-2xl border border-[#E6DFD1] overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between",
+                        },
+                        e(
+                          "div",
+                          null,
+                          e(
+                            "div",
+                            {
+                              className: "relative h-40 cursor-pointer",
+                              onClick: () => openDetails(hs),
+                            },
+                            e(KampungPhoto, {
+                              photoSlot: hs.photoSlot,
+                              className: "w-full h-full",
+                            }),
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#1B4332]/90 text-[#E9C46A] text-[10px] font-bold",
+                              },
+                              hs.badge,
+                            ),
+                            e(
+                              "button",
+                              {
+                                onClick: (ev) => {
+                                  ev.stopPropagation();
+                                  toggleFavorite(hs.id);
+                                },
+                                className:
+                                  "absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/90 flex items-center justify-center shadow",
+                              },
+                              e(Icons.Heart, {
+                                filled: isFav,
+                                className: `w-3.5 h-3.5 ${isFav ? "text-[#C85A32]" : "text-[#1C2A24]"}`,
+                              }),
+                            ),
+                            e(
+                              "div",
+                              {
+                                className:
+                                  "absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between text-white text-[11px] font-bold",
+                              },
+                              e("span", { className: "drop-shadow" }, hs.state),
+                              e(
+                                "span",
+                                {
+                                  className:
+                                    "px-1.5 py-0.5 rounded bg-black/60 flex items-center gap-1",
+                                },
+                                e(Icons.Star, {
+                                  className: "w-3 h-3 text-[#E9C46A]",
+                                }),
+                                hs.rating,
+                              ),
+                            ),
+                          ),
+                          e(
+                            "div",
+                            {
+                              className: "p-3.5 cursor-pointer",
+                              onClick: () => openDetails(hs),
+                            },
+                            e(
+                              "h4",
+                              { className: "font-bold text-sm text-[#1C2A24]" },
+                              hs.name,
+                            ),
+                            e(
+                              "p",
+                              {
+                                className: "text-[11px] text-[#6B7B74] mt-0.5",
+                              },
+                              hs.village,
+                            ),
+                          ),
+                        ),
+                        e(
+                          "div",
+                          {
+                            className:
+                              "px-3.5 pb-3.5 pt-2.5 border-t border-[#F2ECE1] flex items-center justify-between",
+                          },
+                          e(
+                            "span",
+                            {
+                              className:
+                                "text-sm font-extrabold text-[#1B4332]",
+                            },
+                            `RM${hs.price}`,
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "text-[10px] font-normal text-[#6B7B74]",
+                              },
+                              "/mlm",
+                            ),
+                          ),
+                          e(
+                            "button",
+                            {
+                              onClick: () => openDetails(hs),
+                              className:
+                                "px-3 py-1.5 rounded-lg bg-[#1B4332] text-white text-xs font-bold",
+                            },
+                            "Butiran & Tempah",
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+
+                  e(
+                    "div",
+                    null,
+                    e(
+                      "h3",
+                      {
+                        className:
+                          "text-base font-extrabold text-[#1B4332] mb-3",
+                      },
+                      "Aktiviti Pengalaman Kampung",
+                    ),
+                    e(
+                      "div",
+                      {
+                        className:
+                          "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4",
+                      },
+                      EXPERIENCES.map((exp) =>
+                        e(
+                          "div",
+                          {
+                            key: exp.id,
+                            className:
+                              "bg-white rounded-2xl border border-[#E6DFD1] p-3.5 flex flex-col justify-between shadow-xs",
+                          },
+                          e(
+                            "div",
+                            null,
+                            e(
+                              "div",
+                              {
+                                className:
+                                  "h-28 rounded-xl overflow-hidden mb-2.5",
+                              },
+                              e(KampungPhoto, {
+                                photoSlot: exp.photoSlot,
+                                className: "w-full h-full",
+                              }),
+                            ),
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4332]",
+                              },
+                              exp.category,
+                            ),
+                            e(
+                              "h4",
+                              {
+                                className:
+                                  "font-bold text-xs text-[#1C2A24] mt-1.5 leading-snug",
+                              },
+                              exp.title,
+                            ),
+                            e(
+                              "p",
+                              { className: "text-[10px] text-[#6B7B74] mt-1" },
+                              `${exp.location} • ${exp.duration}`,
+                            ),
+                          ),
+                          e(
+                            "div",
+                            {
+                              className:
+                                "mt-3 pt-2 border-t border-[#F2ECE1] flex items-center justify-between",
+                            },
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "text-xs font-extrabold text-[#C85A32]",
+                              },
+                              `RM${exp.price}`,
+                            ),
+                            e(
+                              "button",
+                              {
+                                onClick: () => handleAddExperience(exp),
+                                className:
+                                  "px-2.5 py-1 rounded-lg bg-[#1B4332] text-white text-[11px] font-bold flex items-center gap-1",
+                              },
+                              e(Icons.Plus, { className: "w-3 h-3" }),
+                              " Rencana",
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // TAB 2: DETAILS & BOOKING
+              activeTab === "details" &&
+                e(
+                  "div",
+                  { className: "grid grid-cols-1 lg:grid-cols-12 gap-6" },
+                  e(
+                    "div",
+                    { className: "lg:col-span-7 space-y-4" },
+                    e(
+                      "div",
+                      {
+                        className:
+                          "relative h-64 sm:h-80 rounded-2xl overflow-hidden border border-[#E6DFD1]",
+                      },
+                      e(KampungPhoto, {
+                        photoSlot: selectedHomestay.photoSlot,
+                        className: "w-full h-full",
+                      }),
+                      e(
+                        "span",
+                        {
+                          className:
+                            "absolute top-3 left-3 px-3 py-1 rounded-full bg-[#1B4332] text-[#E9C46A] text-xs font-bold",
+                        },
+                        selectedHomestay.badge,
+                      ),
+                    ),
+                    e(
+                      "div",
+                      { className: "flex items-start justify-between gap-4" },
+                      e(
+                        "div",
+                        null,
+                        e(
+                          "h3",
+                          {
+                            className:
+                              "text-xl sm:text-2xl font-extrabold text-[#1C2A24]",
+                          },
+                          selectedHomestay.name,
+                        ),
+                        e(
+                          "p",
+                          {
+                            className:
+                              "text-xs sm:text-sm text-[#6B7B74] mt-0.5",
+                          },
+                          `${selectedHomestay.village}, ${selectedHomestay.state} • Hos: ${selectedHomestay.host}`,
+                        ),
+                      ),
+                      e(
+                        "span",
+                        {
+                          className:
+                            "px-3 py-1 rounded-xl bg-[#E8F3EE] text-[#1B4332] text-xs font-extrabold flex items-center gap-1",
+                        },
+                        e(Icons.Star, {
+                          className: "w-3.5 h-3.5 text-[#D4A338]",
+                        }),
+                        `${selectedHomestay.rating} (${selectedHomestay.reviews})`,
+                      ),
+                    ),
+                    e(
+                      "p",
+                      {
+                        className:
+                          "text-xs sm:text-sm text-[#4A5A53] leading-relaxed",
+                      },
+                      selectedHomestay.description,
+                    ),
+                    e(
+                      "div",
+                      { className: "grid grid-cols-2 sm:grid-cols-3 gap-2" },
+                      selectedHomestay.facilities.map((fac, idx) =>
+                        e(
+                          "div",
+                          {
+                            key: idx,
+                            className:
+                              "flex items-center gap-2 bg-white border border-[#E6DFD1] px-3 py-2 rounded-xl text-xs font-semibold",
+                          },
+                          e(Icons.Check, {
+                            className: "w-3.5 h-3.5 text-[#2D6A4F]",
+                          }),
+                          fac,
+                        ),
+                      ),
+                    ),
+                  ),
+                  e(
+                    "div",
+                    { className: "lg:col-span-5" },
+                    e(
+                      "div",
+                      {
+                        className:
+                          "bg-white border-2 border-[#E6DFD1] rounded-2xl p-5 shadow-md space-y-4",
+                      },
+                      e(
+                        "div",
+                        {
+                          className:
+                            "flex items-baseline justify-between border-b border-[#F2ECE1] pb-3",
+                        },
+                        e(
+                          "div",
+                          null,
+                          e(
+                            "span",
+                            {
+                              className:
+                                "text-xl font-extrabold text-[#1B4332]",
+                            },
+                            `RM${selectedHomestay.price}`,
+                          ),
+                          e(
+                            "span",
+                            { className: "text-xs text-[#6B7B74]" },
+                            " / malam",
+                          ),
+                        ),
+                        e(
+                          "button",
+                          {
+                            onClick: () => setActiveTab("map"),
+                            className:
+                              "text-xs font-bold text-[#C85A32] underline",
+                          },
+                          "Lihat di Peta GPS",
+                        ),
+                      ),
+                      e(
+                        "div",
+                        null,
+                        e(
+                          "label",
+                          { className: "text-xs font-bold block mb-1.5" },
+                          "Tarikh Daftar Masuk",
+                        ),
+                        e(
+                          "div",
+                          { className: "grid grid-cols-3 gap-2" },
+                          ["18 Dis", "19 Dis", "20 Dis"].map((d) =>
+                            e(
+                              "button",
+                              {
+                                key: d,
+                                onClick: () => setSelectedDate(d),
+                                className: `py-1.5 rounded-xl text-xs font-bold border ${selectedDate === d ? "bg-[#1B4332] text-white border-[#1B4332]" : "bg-[#FAF6EE] text-[#6B7B74] border-[#E6DFD1]"}`,
+                              },
+                              `${d} 2026`,
+                            ),
+                          ),
+                        ),
+                      ),
+                      e(
+                        "div",
+                        {
+                          className:
+                            "flex items-center justify-between text-xs font-bold",
+                        },
+                        e("span", null, "Tempoh (Malam)"),
+                        e(
+                          "div",
+                          { className: "flex items-center gap-2.5" },
+                          e(
+                            "button",
+                            {
+                              onClick: () => setNights(Math.max(1, nights - 1)),
+                              className:
+                                "w-7 h-7 rounded-lg bg-[#FAF6EE] border flex items-center justify-center",
+                            },
+                            e(Icons.Minus, { className: "w-3.5 h-3.5" }),
+                          ),
+                          e("span", null, nights),
+                          e(
+                            "button",
+                            {
+                              onClick: () => setNights(nights + 1),
+                              className:
+                                "w-7 h-7 rounded-lg bg-[#FAF6EE] border flex items-center justify-center",
+                            },
+                            e(Icons.Plus, { className: "w-3.5 h-3.5" }),
+                          ),
+                        ),
+                      ),
+                      e(
+                        "div",
+                        {
+                          className:
+                            "flex items-center justify-between text-xs font-bold",
+                        },
+                        e("span", null, "Bilangan Tetamu"),
+                        e(
+                          "div",
+                          { className: "flex items-center gap-2.5" },
+                          e(
+                            "button",
+                            {
+                              onClick: () => setGuests(Math.max(1, guests - 1)),
+                              className:
+                                "w-7 h-7 rounded-lg bg-[#FAF6EE] border flex items-center justify-center",
+                            },
+                            e(Icons.Minus, { className: "w-3.5 h-3.5" }),
+                          ),
+                          e("span", null, guests),
+                          e(
+                            "button",
+                            {
+                              onClick: () => setGuests(guests + 1),
+                              className:
+                                "w-7 h-7 rounded-lg bg-[#FAF6EE] border flex items-center justify-center",
+                            },
+                            e(Icons.Plus, { className: "w-3.5 h-3.5" }),
+                          ),
+                        ),
+                      ),
+                      e(
+                        "div",
+                        {
+                          className:
+                            "pt-3 border-t border-[#F2ECE1] flex items-center justify-between",
+                        },
+                        e(
+                          "span",
+                          { className: "text-xs font-bold text-[#6B7B74]" },
+                          "Jumlah Anggaran",
+                        ),
+                        e(
+                          "span",
+                          {
+                            className: "text-xl font-extrabold text-[#1B4332]",
+                          },
+                          `RM${selectedHomestay.price * nights}`,
+                        ),
+                      ),
+                      e(
+                        "button",
+                        {
+                          onClick: () => handleBook(selectedHomestay),
+                          className:
+                            "w-full py-3 rounded-xl bg-[#C85A32] hover:bg-[#B04823] text-white font-bold text-xs sm:text-sm shadow",
+                        },
+                        "Tempah & Masukkan ke Rencana",
+                      ),
+                    ),
+                  ),
+                ),
+
+              // TAB 3: AI ASSISTANT
+              activeTab === "ai" &&
+                e(
+                  "div",
+                  { className: "grid grid-cols-1 lg:grid-cols-12 gap-6" },
+                  e(
+                    "div",
+                    {
+                      className:
+                        "lg:col-span-7 bg-white rounded-2xl border border-[#E6DFD1] flex flex-col h-[400px] overflow-hidden",
+                    },
+                    e(
+                      "div",
+                      {
+                        className:
+                          "bg-[#1B4332] text-white px-4 py-3 flex items-center justify-between",
+                      },
+                      e(
+                        "span",
+                        {
+                          className:
+                            "text-xs font-bold flex items-center gap-1.5",
+                        },
+                        e(Icons.Bot, { className: "w-4 h-4 text-[#E9C46A]" }),
+                        " 5 Ejen Agentic AI Aktif",
+                      ),
+                      e(
+                        "span",
+                        { className: "text-[10px] text-[#95D5B2]" },
+                        "Peribadi • Tempahan • Usahawan • Pakej • Analitik",
+                      ),
+                    ),
+                    e(
+                      "div",
+                      { className: "flex-1 overflow-y-auto p-4 space-y-3" },
+                      messages.map((msg) =>
+                        e(
+                          "div",
+                          {
+                            key: msg.id,
+                            className: `flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`,
+                          },
+                          e(
+                            "div",
+                            {
+                              className: `max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${msg.sender === "user" ? "bg-[#1B4332] text-white" : "bg-[#FAF6EE] border border-[#E6DFD1] text-[#1C2A24]"}`,
+                            },
+                            msg.text,
+                          ),
+                        ),
+                      ),
+                      isThinking &&
+                        e(
+                          "p",
+                          { className: "text-xs text-[#2D6A4F] font-semibold" },
+                          "Ejen AI sedang menyusun pakej...",
+                        ),
+                    ),
+                    e(
+                      "div",
+                      {
+                        className:
+                          "px-3 py-2 bg-[#FAF6EE] border-t border-[#E6DFD1] flex flex-wrap gap-1.5",
+                      },
+                      [
+                        "Percutian kampung 2H1M bajet RM300",
+                        "Pakej warisan & batik di Melaka",
+                      ].map((sample, i) =>
+                        e(
+                          "button",
+                          {
+                            key: i,
+                            onClick: () => handleSendAi(sample),
+                            className:
+                              "px-2.5 py-1 rounded-lg bg-white border text-[11px] font-semibold text-[#1B4332]",
+                          },
+                          sample,
+                        ),
+                      ),
+                    ),
+                    e(
+                      "div",
+                      {
+                        className:
+                          "p-2.5 bg-white border-t border-[#E6DFD1] flex gap-2",
+                      },
+                      e("input", {
+                        type: "text",
+                        value: aiInput,
+                        onChange: (ev) => setAiInput(ev.target.value),
+                        onKeyDown: (ev) => ev.key === "Enter" && handleSendAi(),
+                        placeholder: "Tanya Ejen AI (cth: bajet RM300)...",
+                        className:
+                          "flex-1 bg-[#FAF6EE] rounded-xl px-3 py-2 text-xs focus:outline-none",
+                      }),
+                      e(
+                        "button",
+                        {
+                          onClick: () => handleSendAi(),
+                          className:
+                            "px-3.5 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-bold flex items-center gap-1",
+                        },
+                        e(Icons.Send, { className: "w-3.5 h-3.5" }),
+                        " Hantar",
+                      ),
+                    ),
+                  ),
+                  e(
+                    "div",
+                    { className: "lg:col-span-5" },
+                    proposal
+                      ? e(
+                          "div",
+                          {
+                            className:
+                              "bg-white border-2 border-[#D4A338] rounded-2xl p-5 shadow space-y-3",
+                          },
+                          e(
+                            "div",
+                            { className: "flex items-center justify-between" },
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "text-[11px] font-bold uppercase text-[#C85A32]",
+                              },
+                              "Cadangan Pakej AI",
+                            ),
+                            e(
+                              "span",
+                              {
+                                className:
+                                  "px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4332] text-xs font-extrabold",
+                              },
+                              `RM${proposal.totalEstimated}`,
+                            ),
+                          ),
+                          e(
+                            "h4",
+                            { className: "font-extrabold text-base" },
+                            proposal.title,
+                          ),
+                          e(
+                            "div",
+                            {
+                              className:
+                                "text-xs text-[#4A5A53] space-y-1.5 bg-[#FAF6EE] p-3.5 rounded-xl",
+                            },
+                            e(
+                              "p",
+                              null,
+                              e("strong", null, "Destinasi: "),
+                              proposal.destination,
+                            ),
+                            e(
+                              "p",
+                              null,
+                              e("strong", null, "Penginapan: "),
+                              proposal.homestay,
+                            ),
+                            e(
+                              "p",
+                              null,
+                              e("strong", null, "Aktiviti: "),
+                              proposal.activities,
+                            ),
+                          ),
+                          !confirmed
+                            ? e(
+                                "button",
+                                {
+                                  onClick: () => {
+                                    setItinerary(proposal.itineraryData);
+                                    setConfirmed(true);
+                                    triggerToast(
+                                      "Pakej AI disahkan & dimasukkan ke Rencana Perjalanan!",
+                                    );
+                                  },
+                                  className:
+                                    "w-full py-2.5 rounded-xl bg-[#1B4332] text-white font-bold text-xs flex items-center justify-center gap-1.5",
+                                },
+                                e(Icons.Check, { className: "w-4 h-4" }),
+                                " Sahkan & Masukkan ke Rencana",
+                              )
+                            : e(
+                                "button",
+                                {
+                                  onClick: () => setActiveTab("itinerary"),
+                                  className:
+                                    "w-full py-2.5 rounded-xl bg-[#2D6A4F] text-white font-bold text-xs flex items-center justify-center gap-1.5",
+                                },
+                                "Lihat Rencana Perjalanan ",
+                                e(Icons.ArrowRight, { className: "w-4 h-4" }),
+                              ),
+                        )
+                      : e(
+                          "div",
+                          {
+                            className:
+                              "bg-white rounded-2xl border border-dashed border-[#D8CFC0] p-6 text-center h-full flex flex-col items-center justify-center text-[#6B7B74]",
+                          },
+                          e(Icons.Sparkles, {
+                            className: "w-8 h-8 text-[#D4A338] mb-2",
+                          }),
+                          e(
+                            "p",
+                            { className: "text-xs font-bold text-[#1C2A24]" },
+                            "Klik arahan pantas di sebelah kiri untuk menjana cadangan pakej percutian.",
+                          ),
+                        ),
+                  ),
+                ),
+
+              // TAB 4: ITINERARY
+              activeTab === "itinerary" &&
+                e(
+                  "div",
+                  { className: "space-y-6" },
+                  e(
+                    "div",
+                    {
+                      className:
+                        "bg-[#1B4332] text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4",
+                    },
+                    e(
+                      "div",
+                      null,
+                      e(
+                        "h3",
+                        { className: "text-lg font-extrabold" },
+                        itinerary.title,
+                      ),
+                      e(
+                        "p",
+                        { className: "text-xs text-[#E9C46A]" },
+                        itinerary.destination,
+                      ),
+                    ),
+                    e(
+                      "div",
+                      {
+                        className:
+                          "grid grid-cols-3 gap-4 bg-white/10 px-4 py-2.5 rounded-xl text-center text-xs",
+                      },
+                      e(
+                        "div",
+                        null,
+                        e(
+                          "span",
+                          { className: "text-white/70 block text-[10px]" },
+                          "Had Bajet",
+                        ),
+                        e("strong", null, `RM${itinerary.budgetLimit}`),
+                      ),
+                      e(
+                        "div",
+                        null,
+                        e(
+                          "span",
+                          { className: "text-white/70 block text-[10px]" },
+                          "Anggaran",
+                        ),
+                        e(
+                          "strong",
+                          { className: "text-[#E9C46A]" },
+                          `RM${totalSpent}`,
+                        ),
+                      ),
+                      e(
+                        "div",
+                        null,
+                        e(
+                          "span",
+                          { className: "text-white/70 block text-[10px]" },
+                          "Baki",
+                        ),
+                        e(
+                          "strong",
+                          { className: "text-[#95D5B2]" },
+                          `RM${remaining}`,
+                        ),
+                      ),
+                    ),
+                  ),
+                  e(
+                    "div",
+                    { className: "grid grid-cols-1 md:grid-cols-2 gap-5" },
+                    [1, 2].map((day) =>
+                      e(
+                        "div",
+                        {
+                          key: day,
+                          className:
+                            "bg-white rounded-2xl border border-[#E6DFD1] p-5",
+                        },
+                        e(
+                          "h4",
+                          {
+                            className:
+                              "font-extrabold text-base text-[#1B4332] mb-3 pb-2 border-b",
+                          },
+                          `Hari ${day}`,
+                        ),
+                        e(
+                          "div",
+                          { className: "space-y-2.5" },
+                          (itinerary.days[day] || []).map((item) =>
+                            e(
+                              "div",
+                              {
+                                key: item.id,
+                                className:
+                                  "p-3 rounded-xl bg-[#FAF6EE] border border-[#E6DFD1]",
+                              },
+                              e(
+                                "div",
+                                {
+                                  className:
+                                    "flex justify-between text-xs font-bold",
+                                },
+                                e(
+                                  "span",
+                                  { className: "text-[#C85A32]" },
+                                  item.time,
+                                ),
+                                e(
+                                  "span",
+                                  { className: "text-[#1B4332]" },
+                                  `RM${item.cost}`,
+                                ),
+                              ),
+                              e(
+                                "p",
+                                {
+                                  className:
+                                    "font-bold text-xs text-[#1C2A24] mt-1",
+                                },
+                                item.title,
+                              ),
+                              e(
+                                "p",
+                                { className: "text-[11px] text-[#6B7B74]" },
+                                `${item.location} • ${item.agent}`,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+              // TAB 5: MAP
+              activeTab === "map" &&
+                e(
+                  "div",
+                  { className: "grid grid-cols-1 lg:grid-cols-12 gap-6" },
+                  e(
+                    "div",
+                    {
+                      className:
+                        "lg:col-span-8 relative h-[360px] rounded-2xl border-2 border-[#B7D5C5] overflow-hidden",
+                    },
+                    e(
+                      "button",
+                      {
+                        onClick: () =>
+                          setMapStyle(
+                            mapStyle === "road" ? "satellite" : "road",
+                          ),
+                        className:
+                          "absolute top-3 right-3 z-30 px-3 py-1 rounded-lg bg-[#1B4332] text-[#E9C46A] text-xs font-bold shadow",
+                      },
+                      mapStyle === "road" ? "Mod Satelit" : "Mod Jalan",
+                    ),
+                    navActive &&
+                      e(
+                        "div",
+                        {
+                          className:
+                            "absolute top-3 left-3 z-30 bg-[#1B4332] text-white px-3.5 py-2 rounded-xl text-xs font-bold border border-[#D4A338] flex items-center gap-3",
+                        },
+                        e(
+                          "span",
+                          null,
+                          `Navigasi GPS ke ${selectedHomestay.name}`,
+                        ),
+                        e(
+                          "button",
+                          {
+                            onClick: () => setNavActive(false),
+                            className: "underline text-[#E9C46A]",
+                          },
+                          "Tamat",
+                        ),
+                      ),
+                    e(
+                      "svg",
+                      { viewBox: "0 0 400 280", className: "w-full h-full" },
+                      e("rect", {
+                        width: "400",
+                        height: "280",
+                        fill: mapStyle === "satellite" ? "#132A3A" : "#CBE4EA",
+                      }),
+                      e("path", {
+                        d: "M80,38 L122,46 L142,96 L160,152 L176,214 L152,232 L122,194 L98,138 L78,80 Z",
+                        fill: mapStyle === "satellite" ? "#234232" : "#EEF4EC",
+                        stroke: "#40916C",
+                        strokeWidth: "2",
+                      }),
+                      e("path", {
+                        d: "M212,175 L258,148 L302,108 L342,72 L370,90 L352,132 L306,166 L254,202 L216,198 Z",
+                        fill: mapStyle === "satellite" ? "#1E3A2B" : "#E6F0E4",
+                        stroke: "#40916C",
+                        strokeWidth: "2",
+                      }),
+                      e("line", {
+                        x1: userOrigin.x * 4,
+                        y1: userOrigin.y * 2.8,
+                        x2: selectedHomestay.mapCoords.x * 4,
+                        y2: selectedHomestay.mapCoords.y * 2.8,
+                        stroke: "#2563EB",
+                        strokeWidth: "4",
+                        strokeDasharray: "6 4",
+                      }),
+                      e("circle", {
+                        cx: userOrigin.x * 4,
+                        cy: userOrigin.y * 2.8,
+                        r: "6",
+                        fill: "#2563EB",
+                        stroke: "#FFFFFF",
+                        strokeWidth: "2",
+                      }),
+                    ),
+                    HOMESTAYS.map((hs) => {
+                      const isSel = selectedHomestay.id === hs.id;
+                      return e(
+                        "button",
+                        {
+                          key: hs.id,
+                          onClick: () => {
+                            setSelectedHomestay(hs);
+                            setNavActive(false);
+                          },
+                          style: {
+                            left: `${hs.mapCoords.x}%`,
+                            top: `${hs.mapCoords.y}%`,
+                          },
+                          className: `-translate-x-1/2 -translate-y-1/2 absolute flex flex-col items-center ${isSel ? "scale-110 z-20" : "z-10"}`,
+                        },
+                        e(
+                          "span",
+                          {
+                            className: `px-1.5 py-0.5 rounded-full text-[9px] font-extrabold shadow mb-0.5 ${isSel ? "bg-[#C85A32] text-white" : "bg-[#1B4332] text-[#E9C46A]"}`,
+                          },
+                          hs.state,
+                        ),
+                        e(
+                          "div",
+                          {
+                            className: `w-5 h-5 rounded-full flex items-center justify-center border-2 border-white ${isSel ? "bg-[#C85A32]" : "bg-[#1B4332]"} text-white`,
+                          },
+                          e(Icons.MapPin, { className: "w-3 h-3" }),
+                        ),
+                      );
+                    }),
+                  ),
+                  e(
+                    "div",
+                    {
+                      className:
+                        "lg:col-span-4 bg-white rounded-2xl border border-[#E6DFD1] overflow-hidden flex flex-col justify-between",
+                    },
+                    e(
+                      "div",
+                      null,
+                      e(
+                        "div",
+                        { className: "h-36" },
+                        e(KampungPhoto, {
+                          photoSlot: selectedHomestay.photoSlot,
+                          className: "w-full h-full",
+                        }),
+                      ),
+                      e(
+                        "div",
+                        { className: "p-4" },
+                        e(
+                          "span",
+                          { className: "text-[11px] font-bold text-[#C85A32]" },
+                          `${selectedHomestay.state} • ${selectedHomestay.distance}`,
+                        ),
+                        e(
+                          "h4",
+                          { className: "font-extrabold text-base mt-0.5" },
+                          selectedHomestay.name,
+                        ),
+                        e(
+                          "p",
+                          { className: "text-xs text-[#6B7B74]" },
+                          selectedHomestay.village,
+                        ),
+                        e(
+                          "p",
+                          {
+                            className:
+                              "text-[11px] font-mono text-[#2D6A4F] mt-1.5",
+                          },
+                          selectedHomestay.coordsLabel,
+                        ),
+                      ),
+                    ),
+                    e(
+                      "div",
+                      { className: "p-4 pt-0 flex gap-2" },
+                      e(
+                        "button",
+                        {
+                          onClick: () => setNavActive(true),
+                          className:
+                            "flex-1 py-2 rounded-xl bg-[#C85A32] text-white text-xs font-bold",
+                        },
+                        "Mula GPS",
+                      ),
+                      e(
+                        "button",
+                        {
+                          onClick: () => setActiveTab("details"),
+                          className:
+                            "px-3 py-2 rounded-xl bg-[#1B4332] text-white text-xs font-bold",
+                        },
+                        "Tempah",
+                      ),
+                    ),
+                  ),
+                ),
+            ),
+          );
+        }
+
+        // =========================================================================
+        // 6. KERANGKA UTAMA PORTAL AKADEMIK + PROTOTAIP (SEPERTI CONTOH SENIOR)
+        // =========================================================================
+        function PortalApp() {
+          const [toastMessage, setToastMessage] = useState("");
+
+          const triggerToast = (msg) => {
+            setToastMessage(msg);
+            setTimeout(() => setToastMessage(""), 3500);
+          };
+
+          return e(
+            "div",
+            {
+              className:
+                "min-h-screen flex flex-col font-sans bg-[#FAF6EE] text-[#1C2A24]",
+            },
+            // --- TOP NAVBAR ---
+            e(
+              "header",
+              {
+                className:
+                  "bg-[#1B4332] text-[#FAF6EE] sticky top-0 z-40 shadow-md border-b border-[#D4A338]/30",
+              },
+              e(
+                "div",
+                {
+                  className:
+                    "max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between",
+                },
+                e(
+                  "a",
+                  { href: "#pengenalan", className: "flex items-center gap-3" },
+                  e(InapDesaLogo),
+                  e(
+                    "div",
+                    null,
+                    e(
+                      "span",
+                      {
+                        className:
+                          "font-extrabold text-lg tracking-wide text-white block leading-none",
+                      },
+                      "INAP ",
+                      e("span", { className: "text-[#E9C46A]" }, "DESA"),
+                    ),
+                    e(
+                      "span",
+                      { className: "text-[11px] text-[#B7D5C5] block mt-0.5" },
+                      "Portal Projek & Prototaip Inovasi",
+                    ),
+                  ),
+                ),
+                e(
+                  "nav",
+                  {
+                    className:
+                      "hidden md:flex items-center gap-6 text-xs font-bold",
+                  },
+                  e(
+                    "a",
+                    {
+                      href: "#pengenalan",
+                      className:
+                        "text-[#FAF6EE]/90 hover:text-[#E9C46A] transition",
+                    },
+                    "Pengenalan",
+                  ),
+                  e(
+                    "a",
+                    {
+                      href: "#ahli-kumpulan",
+                      className:
+                        "text-[#FAF6EE]/90 hover:text-[#E9C46A] transition",
+                    },
+                    "Ahli Kumpulan",
+                  ),
+                  e(
+                    "a",
+                    {
+                      href: "#hasil-projek",
+                      className:
+                        "text-[#FAF6EE]/90 hover:text-[#E9C46A] transition",
+                    },
+                    "Hasil Projek",
+                  ),
+                  e(
+                    "a",
+                    {
+                      href: "#prototaip",
+                      className:
+                        "px-3.5 py-2 rounded-xl bg-[#D4A338] text-[#152820] hover:brightness-105 transition",
+                    },
+                    "Cuba Prototaip",
+                  ),
+                ),
+              ),
+            ),
+
+            // Toast Notification
+            toastMessage &&
+              e(
+                "div",
+                {
+                  className:
+                    "fixed bottom-5 right-5 z-50 bg-[#1B4332] text-[#E9C46A] border border-[#D4A338] px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 max-w-md",
+                },
+                e(Icons.Check, { className: "w-4 h-4 shrink-0" }),
+                e("span", null, toastMessage),
+              ),
+
+            // --- 1. HERO & PENGENALAN PROJEK ---
+            e(
+              "section",
+              {
+                id: "pengenalan",
+                className:
+                  "relative bg-[#1B4332] text-[#FAF6EE] py-16 sm:py-20 overflow-hidden",
+              },
+              e(SongketPattern, { opacity: 0.1 }),
+              e(
+                "div",
+                {
+                  className:
+                    "max-w-5xl mx-auto px-4 sm:px-6 relative z-10 text-center space-y-6",
+                },
+                e(
+                  "span",
+                  {
+                    className:
+                      "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-[#D4A338]/50 text-[#E9C46A] text-xs font-bold",
+                  },
+                  e(Icons.Sparkles, { className: "w-4 h-4" }),
+                  ` ${PROJECT_INFO.course}`,
+                ),
+                e(
+                  "h1",
+                  {
+                    className:
+                      "text-3xl sm:text-5xl font-extrabold tracking-tight text-white",
+                  },
+                  "INAP ",
+                  e("span", { className: "text-[#E9C46A]" }, "DESA"),
+                ),
+                e(
+                  "p",
+                  {
+                    className:
+                      "text-base sm:text-xl font-semibold text-[#D8F3DC] max-w-3xl mx-auto",
+                  },
+                  PROJECT_INFO.subtitle,
+                ),
+                e(
+                  "div",
+                  {
+                    className:
+                      "bg-[#152820]/80 border border-[#2D6A4F] rounded-3xl p-6 sm:p-8 text-left max-w-4xl mx-auto space-y-4 shadow-xl",
+                  },
+                  e(
+                    "h2",
+                    {
+                      className:
+                        "text-sm font-extrabold uppercase tracking-wider text-[#E9C46A]",
+                    },
+                    "Pengenalan Projek",
+                  ),
+                  PROJECT_INFO.introParagraphs.map((para, index) =>
+                    e(
+                      "p",
+                      {
+                        key: index,
+                        className:
+                          "text-xs sm:text-sm text-[#FAF6EE]/90 leading-relaxed",
+                      },
+                      para,
+                    ),
+                  ),
+                ),
+                e(
+                  "div",
+                  { className: "pt-2 flex flex-wrap justify-center gap-3" },
+                  e(
+                    "a",
+                    {
+                      href: "#prototaip",
+                      className:
+                        "px-6 py-3 rounded-2xl bg-gradient-to-r from-[#D4A338] to-[#E9C46A] text-[#152820] font-bold text-sm shadow-lg hover:brightness-105 transition",
+                    },
+                    "Terokai Prototaip Web",
+                  ),
+                  e(
+                    "a",
+                    {
+                      href: "#hasil-projek",
+                      className:
+                        "px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition",
+                    },
+                    "Lihat Poster Berkumpulan",
+                  ),
+                ),
+              ),
+            ),
+
+            // --- 2. AHLI KUMPULAN (DIBANGUNKAN OLEH + POSTER PDF INDIVIDU) ---
+            e(
+              "section",
+              {
+                id: "ahli-kumpulan",
+                className: "max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full",
+              },
+              e(
+                "div",
+                { className: "text-center mb-10" },
+                e(
+                  "span",
+                  {
+                    className:
+                      "text-xs font-bold uppercase tracking-wider text-[#C85A32]",
+                  },
+                  "Dibangunkan Oleh",
+                ),
+                e(
+                  "h2",
+                  {
+                    className:
+                      "text-2xl sm:text-3xl font-extrabold text-[#1B4332] mt-1",
+                  },
+                  "Ahli Kumpulan & Poster Individu",
+                ),
+                e(
+                  "p",
+                  { className: "text-xs sm:text-sm text-[#6B7B74] mt-2" },
+                  "Klik pada butang Poster PDF untuk memaparkan poster pembentangan individu setiap ahli kumpulan.",
+                ),
+              ),
+              e(
+                "div",
+                {
+                  className:
+                    "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6",
+                },
+                GROUP_MEMBERS.map((member, idx) =>
+                  e(
+                    "div",
+                    {
+                      key: idx,
+                      className:
+                        "bg-white rounded-3xl border border-[#E6DFD1] p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between text-center",
+                    },
+                    e(
+                      "div",
+                      null,
+                      e(
+                        "div",
+                        {
+                          className:
+                            "w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] text-[#E9C46A] border-2 border-[#D4A338] font-extrabold text-xl flex items-center justify-center shadow",
+                        },
+                        member.initials,
+                      ),
+                      e(
+                        "h3",
+                        {
+                          className:
+                            "font-extrabold text-sm sm:text-base text-[#1C2A24] mt-4 leading-snug",
+                        },
+                        member.name,
+                      ),
+                      e(
+                        "span",
+                        {
+                          className:
+                            "inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-[#E8F3EE] text-[#1B4332] text-[11px] font-bold",
+                        },
+                        `No. Matrik: ${member.matric}`,
+                      ),
+                      e(
+                        "p",
+                        { className: "text-xs text-[#6B7B74] mt-2" },
+                        member.role,
+                      ),
+                    ),
+                    e(
+                      "div",
+                      { className: "mt-6 pt-4 border-t border-[#F2ECE1]" },
+                      e(
+                        "a",
+                        {
+                          href: member.posterUrl,
+                          target: "_blank",
+                          rel: "noopener noreferrer",
+                          className:
+                            "w-full py-2.5 px-4 rounded-xl bg-[#1B4332] hover:bg-[#2D6A4F] text-white text-xs font-bold inline-flex items-center justify-center gap-2 transition",
+                        },
+                        e(Icons.FileText, {
+                          className: "w-4 h-4 text-[#E9C46A]",
+                        }),
+                        e("span", null, "Poster PDF Individu"),
+                        e(Icons.ExternalLink, { className: "w-3.5 h-3.5" }),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // --- 3. HASIL PROJEK BERKUMPULAN (POSTER PDF GROUP) ---
+            e(
+              "section",
+              {
+                id: "hasil-projek",
+                className: "bg-[#EFEAE0] border-y border-[#E6DFD1] py-16",
+              },
+              e(
+                "div",
+                { className: "max-w-5xl mx-auto px-4 sm:px-6" },
+                e(
+                  "div",
+                  {
+                    className:
+                      "bg-white rounded-3xl border-2 border-[#1B4332]/20 p-8 sm:p-10 shadow-md flex flex-col md:flex-row items-center justify-between gap-8",
+                  },
+                  e(
+                    "div",
+                    { className: "space-y-3 flex-1" },
+                    e(
+                      "span",
+                      {
+                        className:
+                          "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E8F3EE] text-[#1B4332] text-xs font-bold",
+                      },
+                      e(Icons.Award, { className: "w-4 h-4 text-[#C85A32]" }),
+                      " Dokumentasi Rasmi",
+                    ),
+                    e(
+                      "h2",
+                      {
+                        className:
+                          "text-2xl sm:text-3xl font-extrabold text-[#1B4332]",
+                      },
+                      "Hasil Projek Berkumpulan",
+                    ),
+                    e(
+                      "p",
+                      {
+                        className:
+                          "text-xs sm:text-sm text-[#4A5A53] leading-relaxed",
+                      },
+                      "Ringkasan keseluruhan seni bina sistem, analisis masalah komuniti luar bandar, aliran kerja 5 Ejen Agentic AI, serta impak sosioekonomi projek INAP DESA dalam format poster infografik.",
+                    ),
+                  ),
+                  e(
+                    "div",
+                    {
+                      className:
+                        "flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full md:w-auto",
+                    },
+                    e(
+                      "a",
+                      {
+                        href: PROJECT_INFO.groupPosterUrl,
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        className:
+                          "py-3.5 px-6 rounded-2xl bg-[#C85A32] hover:bg-[#B04823] text-white font-bold text-xs sm:text-sm shadow-md inline-flex items-center justify-center gap-2.5 transition",
+                      },
+                      e(Icons.FileText, { className: "w-5 h-5" }),
+                      e("span", null, "Buka Poster PDF Kumpulan"),
+                      e(Icons.ExternalLink, { className: "w-4 h-4" }),
+                    ),
+                    e(
+                      "a",
+                      {
+                        href: PROJECT_INFO.groupReportUrl,
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        className:
+                          "py-3 px-6 rounded-2xl bg-[#1B4332] hover:bg-[#2D6A4F] text-[#E9C46A] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition",
+                      },
+                      e(Icons.FileText, { className: "w-4 h-4" }),
+                      e("span", null, "Kertas Kerja / Laporan (PDF)"),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            // --- 4. PROTOTAIP APLIKASI WEB INAP DESA ---
+            e(
+              "section",
+              {
+                id: "prototaip",
+                className: "max-w-7xl mx-auto px-4 sm:px-6 py-16 w-full",
+              },
+              e(
+                "div",
+                { className: "text-center mb-8" },
+                e(
+                  "span",
+                  {
+                    className:
+                      "inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#C85A32]",
+                  },
+                  e(Icons.Laptop, { className: "w-4 h-4" }),
+                  " Demonstrasi Sistem",
+                ),
+                e(
+                  "h2",
+                  {
+                    className:
+                      "text-2xl sm:text-3xl font-extrabold text-[#1B4332] mt-1",
+                  },
+                  "Prototaip Laman Web INAP DESA",
+                ),
+                e(
+                  "p",
+                  {
+                    className:
+                      "text-xs sm:text-sm text-[#6B7B74] mt-1.5 max-w-2xl mx-auto",
+                  },
+                  "Uji cuba fungsi carian 8 inap desa tradisional, simulasi tempahan, pembantu perancang perjalanan Agentic AI, dan peta navigasi GPS secara terus di bawah.",
+                ),
+              ),
+              e(InteractivePrototypeSection, { triggerToast }),
+            ),
+
+            // --- FOOTER ---
+            e(
+              "footer",
+              {
+                className:
+                  "bg-[#152820] text-[#B7D5C5] border-t border-[#2D6A4F]/40 py-8 text-center text-xs",
+              },
+              e(
+                "p",
+                { className: "font-bold text-white" },
+                "INAP DESA • Projek Inovasi Pelancongan Komuniti Malaysia",
+              ),
+              e(
+                "p",
+                { className: "mt-1 text-[11px] text-[#B7D5C5]/70" },
+                "© 2026 Hak Cipta Terpelihara • Dibangunkan untuk Pembentangan Projek",
+              ),
+            ),
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(e(PortalApp));
+      })();
+    </script>
+  </body>
+</html>
